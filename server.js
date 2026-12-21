@@ -2,7 +2,8 @@ import "dotenv/config";
 import express from "express";
 import multer from "multer";
 import { randomUUID } from "node:crypto";
-import { extname } from "node:path";
+import { extname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { ChatGoogleGenerativeAI, GoogleGenerativeAIEmbeddings } from "@langchain/google-genai";
 import { RecursiveCharacterTextSplitter } from "@langchain/textsplitters";
 import { PDFLoader } from "@langchain/community/document_loaders/fs/pdf";
@@ -23,7 +24,9 @@ const upload = multer({
 });
 
 app.use(express.json({ limit: "1mb" }));
-app.use(express.static("public"));
+const publicDirectory = join(fileURLToPath(new URL(".", import.meta.url)), "public");
+app.use(express.static(publicDirectory));
+app.get("/", (_req, res) => res.sendFile(join(publicDirectory, "index.html")));
 
 let resources;
 function getResources() {
